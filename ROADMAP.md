@@ -55,8 +55,8 @@ that, in this order, is written out in [docs/PROVIDERS.md](docs/PROVIDERS.md); n
 
 ## Maybe
 
-- **Other EmulationStation frontends, such as RetroBat, through a "frontend profile".** Today the folder names, the media
-  names, the sizes and the reload address are constants for Batocera. A profile would carry them as data. Not implemented;
+- **Other EmulationStation frontends, such as RetroBat, through a "frontend profile".** Profiles exist for the folders
+  of Batocera and of a Linux desktop. The media names, the sizes and the reload address are still constants;
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#115-support-another-frontend-a-frontend-profile) sketches where it would go. It needs
   somebody with that frontend to test.
 - **Reading the theme** to find the picture and video sizes it wants, instead of the fixed values built in.

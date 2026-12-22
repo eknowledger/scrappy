@@ -1688,6 +1688,22 @@ def test_reload_that_cannot_reach_emulationstation_says_why_and_how_to_do_it_by_
     dialog.ok_btn.click()
 
 
+def test_reload_with_emulationstation_closed_on_a_desktop_is_not_an_error(app, win, quick, monkeypatch):
+    quick._es_reload = lambda: False
+    monkeypatch.setattr(quick, "_es_may_be_closed", True)
+    monkeypatch.setattr(quick, "_es_running", lambda: False)
+    win.reload_es()
+    dialog = finished(app, win)
+    text = "EmulationStation is not running. It will read the changes the next time it starts."
+    assert dialog.state == td.SUCCESS and dialog.heading.text() == text and win.status_label.text() == text
+    dialog.ok_btn.click()
+    monkeypatch.setattr(quick, "_es_running", lambda: True)                     # it runs and does not answer: still a failure
+    win.reload_es()
+    dialog = finished(app, win)
+    assert dialog.state == td.FAILED and "Update Gamelists" in dialog.hint.text()
+    dialog.ok_btn.click()
+
+
 def test_reload_that_raises_is_a_failure_too(app, win, quick):
     def boom():
         raise RuntimeError("socket exploded")

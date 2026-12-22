@@ -1,3 +1,4 @@
+import errno
 import http.server
 import os
 import re
@@ -491,7 +492,7 @@ def test_local_files_must_be_ordinary_files_of_sane_size(env, tmp_path, monkeypa
     (tmp_path / "dir").mkdir()
     with pytest.raises(ControllerError, match="not an ordinary file"):
         ctl.local_candidate("image", str(tmp_path / "dir"))
-    with pytest.raises(ControllerError, match="No such file"):
+    with pytest.raises(ControllerError, match=re.escape(os.strerror(errno.ENOENT))):
         ctl.local_candidate("image", str(tmp_path / "missing.png"))
     with pytest.raises(ControllerError, match="full path"):
         ctl.local_candidate("image", "relative/path.png")
@@ -991,6 +992,12 @@ def test_ask_es_to_reload_is_the_tools_action_and_never_raises(env):
         raise RuntimeError("socket exploded")
 
     assert make(env, es_reload=broken).ask_es_to_reload() is False
+
+
+def test_a_closed_emulationstation_is_normal_only_where_the_profile_says_so(env):
+    assert make(env, es_running=lambda: False, es_may_be_closed=True).es_is_just_closed() is True
+    assert make(env, es_running=lambda: True, es_may_be_closed=True).es_is_just_closed() is False
+    assert make(env, es_running=lambda: False).es_is_just_closed() is False                    # a Batocera
 
 
 def test_ask_es_to_reload_without_a_stand_in_makes_the_real_request(env, es_server, monkeypatch):

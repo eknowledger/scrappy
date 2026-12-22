@@ -1,6 +1,6 @@
 """Settings with sensible defaults for the Batocera box.
 
-Where the settings live: ``<data folder>/config.json`` (default ``/userdata/system/scrappy/config.json``).
+Where the settings live: ``<data folder>/config.json`` (default ``/userdata/system/scrappy/config.json``, see ``scrappy.profile`` for a Linux desktop).
 The file is optional and hand-editable. Loading never fails: a missing, unreadable, oversized or corrupt file gives the
 defaults, and a single bad value falls back to that key's default; either way the reasons are in ``Config.warnings``
 for the UI to show. Keys this version does not know are kept untouched (a newer or older version may use them).
@@ -149,16 +149,19 @@ def _read_file(path: Path, warnings: list) -> dict:
     return data
 
 
-def load_config(path=None, overrides=None) -> Config:
+def load_config(path=None, overrides=None, defaults=None) -> Config:
     """Defaults, then the file, then `overrides` (code and tests; these must be valid or ValueError is raised).
+
+    `defaults` replaces some of ``DEFAULTS``, which are Batocera's (``scrappy.profile`` gives those of a Linux desktop).
 
     Without `path` the file is ``config.json`` in the default data folder, or in ``overrides["data_dir"]`` if given,
     so a test that redirects the data folder never reads the real settings.
     """
     overrides = dict(overrides or {})
-    cfg_path = Path(path) if path else config_path(overrides.get("data_dir"))
+    base = {**DEFAULTS, **(defaults or {})}
+    cfg_path = Path(path) if path else config_path(overrides.get("data_dir") or base["data_dir"])
     warnings: list = []
-    cfg = Config(DEFAULTS, path=cfg_path, warnings=warnings)
+    cfg = Config(base, path=cfg_path, warnings=warnings)
     for key, value in _read_file(cfg_path, warnings).items():
         if _SECRET_NAME.search(str(key)):
             warnings.append(f"'{key}' in {cfg_path} looks like a secret, so it was not loaded; "
@@ -167,7 +170,7 @@ def load_config(path=None, overrides=None) -> Config:
         try:
             cfg[key] = _checked(key, value)
         except ValueError as exc:
-            warnings.append(f"Setting '{key}' {exc}; using {DEFAULTS[key]!r}.")
+            warnings.append(f"Setting '{key}' {exc}; using {base[key]!r}.")
     cfg["default_video_seconds"] = min(cfg["default_video_seconds"], cfg["max_video_seconds"])
     for key, value in overrides.items():
         try:

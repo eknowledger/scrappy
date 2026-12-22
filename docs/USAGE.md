@@ -375,11 +375,12 @@ Trailer panel. That button is there only while `bin/yt-dlp` is missing, and goes
 
 ### Reload game lists in EmulationStation
 
-The window shows a moving bar for a moment, then one of two results:
+The window shows a moving bar for a moment, then one of these results:
 
 | Result | What it says | What to do |
 |---|---|---|
 | Done | "EmulationStation reloaded its game lists." The status line says the same. | Nothing: look at the game in ES. |
+| Not running (Linux desktop only) | "EmulationStation is not running. It will read the changes the next time it starts." The status line says the same. | Nothing. |
 | Not reached | "Could not reach EmulationStation, so its game lists were not reloaded." and "Do it by hand: Start > Game Settings > Update Gamelists." The status line keeps that sentence too. | ES is probably not running on this machine. Use the Batocera menu path. |
 
 The same window opens from the **Reload game lists** button that appears next to the status line after a save ES did not take.
@@ -471,6 +472,21 @@ keeps every other line as it is, and it does not touch a file that has a problem
   at the top of the window says what was wrong.
 - Names Scrappy does not know are ignored without a message, so a typo is silently ignored.
 - Names containing "key", "token", "secret", "passw" or "credential" are never loaded: passwords do not belong in this file.
+
+### On a Linux desktop
+
+Everywhere else this guide names Batocera's folders. On another Linux, Scrappy uses these instead:
+
+| What | Batocera | Linux desktop |
+|---|---|---|
+| ROM folder (`roms_root`) | `/userdata/roms` | the first that exists of `~/ROMs`, `~/RetroPie/roms` and `~/roms` |
+| Scrappy's own folder (`data_dir`), with `config.json` | `/userdata/system/scrappy` | `~/.local/share/scrappy` (or below `$XDG_DATA_HOME`) |
+| `es_systems*.cfg`, all merged | `/usr/share/emulationstation`, `/userdata/system/configs/emulationstation` | `/usr/share/emulationstation`, `/etc/emulationstation`, `~/.emulationstation`, `~/.config/emulationstation` (or below `$XDG_CONFIG_HOME`) |
+
+- A machine is a Batocera when `/userdata/system` exists. The environment variable `SCRAPPY_PROFILE` (`batocera` or `linux`) decides otherwise.
+- A system is found when its folder is inside the ROM folder and has the system's name.
+- EmulationStation can keep a game list outside the ROM folder (`~/.local/share/emulationstation/gamelists` or `~/.emulationstation/gamelists`).
+  Scrappy does not edit those. It says so and saves nothing for that system, because a new list in the ROM folder would hide the old one.
 
 ### Dry-run mode
 

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Starts Scrappy (written by deploy/linux/install.sh). -P keeps the current folder off the module path.
+PYTHONPATH=@PREFIX@/share/scrappy-es${PYTHONPATH:+:$PYTHONPATH}
+export PYTHONPATH
+exec "${SCRAPPY_PYTHON:-python3}" -P -m scrappy.app "$@"

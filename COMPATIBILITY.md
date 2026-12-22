@@ -20,6 +20,12 @@ The installer's aarch64 path (architecture detection, the aarch64 Pillow wheel, 
 virtual machine made to look like Batocera. It is not Batocera and not a real ARM board. A real Raspberry Pi or other ARM board
 has not been used, so treat aarch64 as "should work".
 
+## Partly tried on a Linux desktop
+
+On an Arch based x86_64 PC with Python 3.14 and EmulationStation-RE: the package builds, the systems and games of a real library are
+listed, and on a copy of one system a search on Steam, a save with box art and an encoded trailer, and Undo worked. The window was only
+opened on Qt's offscreen platform, and the reload of a running EmulationStation-RE was not tried.
+
 ## Tests only (not recorded as run on a real system)
 
 All of this runs in the automated tests with Steam, YouTube, ffmpeg, EmulationStation, `ssh` and `/userdata` faked, and the window
@@ -49,8 +55,9 @@ on Qt's offscreen platform (CI runs Python 3.11 and 3.12). The first six items a
 
 ## Not supported
 
-- Windows, macOS or desktop Linux as the place Scrappy runs. The installer runs on macOS or Linux and installs to the Batocera; the
-  tests and the demo run on a developer machine, but Scrappy is made for the Batocera desktop.
+- Windows or macOS as the place Scrappy runs. `deploy/install.sh` runs on macOS or Linux and installs to the Batocera; the
+  tests and the demo run on a developer machine.
+- ES-DE, which keeps its game lists and media in folders of its own.
 - Editing anything but the seven text fields (name, description, release date, developer, publisher, genre, players) and the four
   media tags (image, thumbnail, marquee, video).
 

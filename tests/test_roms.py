@@ -157,3 +157,30 @@ def test_asset_status_zero_byte_media_counts_as_missing(tmp_path):
     )
     st = asset_status(tmp_path, Gamelist(xml), "./A.nsp")
     assert st["image"] is False and st["thumbnail"] is True
+
+
+def test_scan_roms_lists_a_game_on_several_discs_once(tmp_path):
+    """EmulationStation hides the files an .m3u, .cue or .gdi names; without that each disc and each track would look like a game."""
+    discs = tmp_path / "Long Game"
+    discs.mkdir()
+    (tmp_path / "Long Game.m3u").write_text("# discs\nLong Game\\Disc 1.cue\nLong Game/Disc 2.cue\nLong Game/gone.cue\n")
+    for n in (1, 2):
+        (discs / f"Disc {n}.cue").write_text(f'FILE "Disc {n} (Track 1).bin" BINARY\n  TRACK 01 MODE2/2352\nfile Track2-{n}.bin BINARY\n')
+        (discs / f"Disc {n} (Track 1).bin").write_text("x")
+        (discs / f"Track2-{n}.bin").write_text("x")
+    (tmp_path / "Dream.gdi").write_text('2\n1 0 4 2352 "track 01.bin" 0\n2 600 0 2352 track02.bin 0\n')
+    (tmp_path / "track 01.bin").write_text("x")
+    (tmp_path / "track02.bin").write_text("x")
+    (tmp_path / "Clone.ccd").write_text("x")
+    (tmp_path / "Clone.img").write_text("x")
+    (tmp_path / "Alone.bin").write_text("x")
+    exts = {".m3u", ".cue", ".bin", ".gdi", ".ccd", ".img"}
+    assert scan_roms(tmp_path, exts) == ["./Alone.bin", "./Clone.ccd", "./Dream.gdi", "./Long Game.m3u"]
+
+
+def test_a_disc_list_that_names_itself_or_cannot_be_read_hides_nothing(tmp_path):
+    (tmp_path / "Loop.m3u").write_text("Loop.m3u\n")
+    (tmp_path / "Bad.cue").write_bytes(b"\xff\xfeFILE\x00")
+    (tmp_path / "Folder.cue").mkdir()
+    (tmp_path / "Game.bin").write_text("x")
+    assert scan_roms(tmp_path, {".m3u", ".cue", ".bin"}) == ["./Bad.cue", "./Folder.cue", "./Game.bin", "./Loop.m3u"]

@@ -3,6 +3,21 @@
 All notable changes to Scrappy are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Scrappy runs on a Linux desktop with EmulationStation (`scrappy/profile.py`): it finds the ROM folder, the `es_systems*.cfg` files and a data folder
+  below `~/.local/share` by itself. Nothing changes on a Batocera. `SCRAPPY_PROFILE` overrides the choice.
+- `deploy/linux/install.sh` installs into `~/.local` or another prefix, and `packaging/arch/PKGBUILD` builds an Arch package.
+- A system whose game list EmulationStation keeps outside the ROM folder is refused with an explanation, because a new list would hide the old one.
+- On a Linux desktop, reloading the game lists while EmulationStation is closed is not an error: Scrappy says that it will read them when it starts.
+
+### Fixed
+
+- A game on several discs is listed once. The files named by an `.m3u`, `.cue` or `.gdi`, or belonging to a `.ccd`, are hidden as EmulationStation does.
+- The generated text logo finds DejaVu Sans where Arch installs it.
+
 ## [0.1.0] - 2026-10-26
 
 First public release. The Python package is `scrappy`, the install folder is `/userdata/system/scrappy` and the environment

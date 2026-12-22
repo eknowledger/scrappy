@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Scrappy
+Comment=Find logo, box art, image, trailer and description for games
+Comment[fr]=Trouver logo, jaquette, image, bande-annonce et description des jeux
+Exec=@PREFIX@/bin/scrappy
+Icon=scrappy
+Terminal=false
+Categories=Game;
+Keywords=EmulationStation;scraper;gamelist;
+StartupWMClass=scrappy

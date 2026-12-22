@@ -973,12 +973,13 @@ system uses other ROM extensions than the ones in `es_systems.cfg`, `roms.DEFAUL
 
 ### 11.5 Support another frontend (a "frontend profile")
 
-**Not implemented.** This is where the work would go, so that nobody has to rediscover it. Today the Batocera facts are constants:
+**Folders: implemented** in `profile.py`. A `Profile` holds the ROM root, the data folder, the `es_systems.cfg` files and the places outside the
+ROM folder where ES may keep a list. `app.main` calls `detect_profile()` once and hands the result to `load_config(defaults=...)` and
+`Controller(es_configs=..., other_gamelist=..., es_may_be_closed=...)`; without them both use Batocera's values. There are two profiles, Batocera and a Linux desktop
+(`test_profile.py`). **Not implemented:** the rest of this table. These facts are still constants, and the same on both:
 
 | Fact | Where it lives now |
 |---|---|
-| ROM root and data folder | `config.DEFAULTS["roms_root"]`, `["data_dir"]` (already settings) |
-| `es_systems.cfg` paths | `roms.DEFAULT_ES_CONFIGS` |
 | Media folders, file suffixes, tags | `media.SUFFIX` |
 | Picture and video sizes and formats | `images.IMAGE_SIZE`, `BOX_SIZE`, `LOGO_SIZE`; `video.VIDEO_FILTER` |
 | The reload address and how ES is recognised | `controller.ES_RELOAD_URL`; `saver.emulationstation_running` |
@@ -986,9 +987,8 @@ system uses other ROM extensions than the ones in `es_systems.cfg`, `roms.DEFAUL
 | Shortcut, log and install paths | `deploy/install.sh`, `scrappy.sh`, `scrappy.desktop` |
 | Browser and player names | `main_window.BROWSERS`, `logic.preview_command` |
 
-A profile would be one small data object (a dataclass or a JSON file) holding those, chosen once at start-up, passed to `Controller`, and
-read where the table says. The order that keeps risk low: first make `media.SUFFIX` and the sizes injectable with Batocera's values as the
-default (no behaviour change, tests unchanged), then the ES facts, then the installer. What a profile cannot answer by itself is whether another
+A frontend that differs in one of those needs a new field in `Profile`, read where the table says. The order that keeps risk low: first make `media.SUFFIX` and the sizes injectable with Batocera's values as the
+default (no behaviour change, tests unchanged), then the ES facts. What a profile cannot answer by itself is whether another
 frontend rewrites its game lists the way ES does, and how to ask it to reload; those need somebody who runs it. Mark any new profile as
 unverified in `COMPATIBILITY.md` until they have.
 
@@ -1016,7 +1016,9 @@ Steps are functions from a Pillow image to a Pillow image or to bytes, in `proce
 
 ## 12. Packaging, deployment and CI
 
-**There is no wheel or sdist.** Scrappy is not installed with pip. `deploy/install.sh` builds a tarball of `scrappy/` and `tools/` (regular files
+**There is no wheel or sdist.** Scrappy is not installed with pip. On a Linux desktop `deploy/linux/install.sh` copies the Python files into
+`<prefix>/share/scrappy-es` with a launcher, a desktop file and the icon; `packaging/arch/PKGBUILD` calls it with `DESTDIR`
+(`test_linux_install.py`). The rest of this section is about Batocera. `deploy/install.sh` builds a tarball of `scrappy/` and `tools/` (regular files
 only, no caches, hidden files, editor leftovers, logs or `.mp4`), the launcher, the desktop file, the icon, `MANIFEST.sha256` (a hash of every
 shipped file), `VERSION` (the short git revision, `-dirty` if the program's folders have uncommitted changes, and the build time in UTC) and the
 wheel plus its extractor under `wheels/` (staging only; deleted on the box). On macOS `tar` is forced to plain ustar, owner root, with no extended
@@ -1035,7 +1037,7 @@ installed separately because the box already has it.
 |---|---|---|
 | `tests.yml`, `unit tests (python 3.11 / 3.12)` | `pytest -q -rs` after installing the Qt system libraries and ffmpeg and `pip install -r requirements-dev.txt PyQt5`, with `QT_QPA_PLATFORM=offscreen` | The suite passes on the Python Batocera ships and the next one. Then a second step re-runs the Qt test files (`test_ui_qt`, `test_task_dialog`, `test_review_dialog`, `test_panels_current`, `test_app_icon`, `test_demo_showcase`) and **fails if anything was skipped** |
 | `tests.yml`, `unit tests` (job id `required`) | Waits for the matrix and asserts its result | One stable name for branch protection. The comment on the job says its name must not change; the repository settings are not visible from the tree |
-| `build.yml`, `installer and launcher scripts` | `shellcheck deploy/install.sh deploy/scrappy.sh`; `bash -n` on both and `sh -n` on the launcher; a `--dry-run` for x86_64, for aarch64 and for `--uninstall`; the printed remote steps run through `sh -n` | The installer is as clean as shellcheck can make it; **both pinned Pillow wheels download and match their sha256**; every script the box will run parses under a strict POSIX shell (dash) |
+| `build.yml`, `installer and launcher scripts` | `shellcheck` on both installers and both launchers; `bash -n` on both and `sh -n` on the launcher; a `--dry-run` for x86_64, for aarch64 and for `--uninstall`; the printed remote steps run through `sh -n` | The installer is as clean as shellcheck can make it; **both pinned Pillow wheels download and match their sha256**; every script the box will run parses under a strict POSIX shell (dash) |
 | `build.yml`, `screenshot tool` | `python tools/make_screenshots.py --out /tmp/shots`, then checks six real PNGs | The window and the demo library still work end to end, headless |
 | `build.yml`, `build checks` (job id `required`) | Waits for the two jobs above | One stable name for branch protection |
 

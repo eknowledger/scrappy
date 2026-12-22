@@ -37,6 +37,7 @@ YES_NO = (("yes", "Yes", "accept"), ("no", "No", "reject"))
 READING = "Reading what this game has now…"
 INTRO_TIP = "Tip: the Tools menu (top left) installs the YouTube downloader and reloads game lists."      # shown once (intro_seen)
 ES_RELOADED_TEXT = "EmulationStation reloaded its game lists."
+ES_CLOSED_TEXT = "EmulationStation is not running. It will read the changes the next time it starts."
 # the text boxes in the order of the screen: (gamelist tag, name shown to the user)
 TEXT_BOXES = (("name", "title"), ("releasedate", "release date"), ("developer", "developer"), ("publisher", "publisher"),
               ("genre", "genre"), ("players", "players"), ("desc", "description"))
@@ -773,6 +774,8 @@ class MainWindow(QtWidgets.QMainWindow):
             ctx.message("Asking EmulationStation to reload its game lists…")
             if self.ctl.ask_es_to_reload():
                 return TaskOutcome.success(ES_RELOADED_TEXT, "New pictures and details show up in its menus now.")
+            if self.ctl.es_is_just_closed():
+                return TaskOutcome.success(ES_CLOSED_TEXT, "There is nothing else to do.")
             return TaskOutcome.failure(
                 "Could not reach EmulationStation, so its game lists were not reloaded.", f"Do it by hand: {ES_BY_HAND}.",
                 f"No answer from {ES_RELOAD_URL} (GET) within a few seconds. EmulationStation is probably not running on "

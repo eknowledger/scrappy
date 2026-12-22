@@ -30,7 +30,7 @@ jobs:
         # Preinstalled on the runner. The installer runs commands as root on someone's gaming machine, so it gets the
         # strictest reading available. The remote steps are heredocs, which shellcheck does not read; they are
         # checked with `sh -n` below.
-        run: shellcheck deploy/install.sh deploy/scrappy.sh
+        run: shellcheck deploy/install.sh deploy/scrappy.sh deploy/linux/install.sh deploy/linux/scrappy.in
 
       - name: Syntax with bash and with sh
         # install.sh and scrappy.sh must parse under bash (the Mac has 3.2, the box has bash). The launcher must also

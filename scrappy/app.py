@@ -56,7 +56,7 @@ def display_problem(env=None, platform=None) -> str:
     platform = sys.platform if platform is None else platform
     if not platform.startswith("linux") or env.get("DISPLAY") or env.get("WAYLAND_DISPLAY") or env.get("QT_QPA_PLATFORM"):
         return ""
-    return ("There is no screen to show the window on (DISPLAY is not set). Start Scrappy from the Batocera desktop "
+    return ("There is no screen to show the window on (DISPLAY is not set). Start Scrappy from the desktop "
             "(Applications menu or the desktop icon), not from a text-only session.")
 
 
@@ -112,12 +112,14 @@ def main(argv=None) -> int:
         from PyQt5 import QtCore, QtWidgets
     except ImportError as exc:
         return _fail(f"PyQt5 could not be loaded ({exc}). On the Batocera it comes with the "
-                     "system Python, so start the program with its launcher (scrappy.sh) or /usr/bin/python3.")
+                     "system Python, so start the program with its launcher (scrappy.sh) or /usr/bin/python3. On another Linux, "
+                     "install the PyQt5 package of your distribution.")
     problem = display_problem()
     if problem:
         return _fail(problem)
     from .config import load_config
     from .controller import Controller
+    from .profile import detect_profile
     from .providers.base import describe_error
     from .ui.main_window import MainWindow
     from .ui.widgets import show_message
@@ -138,10 +140,12 @@ def main(argv=None) -> int:
         env = build_demo()
         controller, notices = env.controller, ["Demo mode: a made-up library and made-up sources. Nothing real is read or changed."]
     else:
-        cfg = load_config()                                 # never raises: a bad config.json gives defaults + cfg.warnings
+        profile = detect_profile()
+        cfg = load_config(defaults=profile.defaults)        # never raises: a bad config.json gives defaults + cfg.warnings
         setup_logging(Path(cfg.get("data_dir", "")) / "logs" if cfg.get("data_dir") else None)
         try:
-            controller = Controller(cfg)
+            controller = Controller(cfg, es_configs=profile.es_configs, other_gamelist=profile.other_gamelist,
+                                    es_may_be_closed=profile.es_may_be_closed)
         except Exception as exc:                            # noqa: BLE001 - e.g. the data folder cannot be created
             log.exception("could not start")
             show_message(None, "Scrappy", describe_error(exc), error=True)

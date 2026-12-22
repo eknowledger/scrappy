@@ -38,6 +38,7 @@ with a backup and an **Undo**. It runs on the Batocera desktop, with a mouse and
 - [How it works, in plain words](#how-it-works-in-plain-words)
 - [Status and compatibility](#status-and-compatibility)
 - [Install on Batocera](#install-on-batocera)
+- [Install on a Linux desktop](#install-on-a-linux-desktop)
 - [Using it](#using-it)
 - [Safety](#safety)
 - [What it contacts](#what-it-contacts)
@@ -101,6 +102,7 @@ writes anything. It is built for the gaps the scraper leaves, one game at a time
 ## Status and compatibility
 
 Version 0.1.0, alpha. **Verified:** Batocera v41 on x86_64. The installer's aarch64 path is tested in a virtual machine.
+A Linux desktop with EmulationStation-RE is supported but new.
 **Not verified:** RetroBat and other EmulationStation based systems, other themes, ARM boards (see [COMPATIBILITY.md](COMPATIBILITY.md),
 which also tells you how to report your setup). Today's sources are Steam and YouTube, built into the program, so games Steam does not sell
 (most older console games) find nothing and you supply the pictures and the trailer yourself. A plan for more sources and for provider plugins is in
@@ -139,6 +141,28 @@ backups, journal and settings; `--uninstall --purge --yes` removes those too).
 It writes only under `/userdata/system/scrappy`, the shortcuts and `/userdata/system/logs/scrappy.log`, and never touches `config.json`, `backups/`,
 `journal/`, `cache/`, `bin/` or `logs/` when it updates. Updating is the same command. An install made by a pre-release version is migrated automatically; see
 [docs/USAGE.md](docs/USAGE.md#update-reinstall-uninstall).
+
+## Install on a Linux desktop
+
+For EmulationStation on an ordinary Linux (checked with [EmulationStation-RE](https://github.com/JyuHo/emulationstation-re)). Not for ES-DE, which
+keeps its lists and media elsewhere. The program is the same; only the folders differ, and it finds them by itself.
+
+On Arch and its relatives, build and install a package:
+
+```sh
+git clone https://github.com/eknowledger/scrappy.git
+cd scrappy/packaging/arch && makepkg -si
+```
+
+On other distributions, install the dependencies and then copy the program into `~/.local` (no root needed):
+
+```sh
+sudo apt install python3-pyqt5 python3-pil python3-numpy python3-requests ffmpeg mpv      # Debian, Ubuntu
+sudo dnf install python3-qt5 python3-pillow python3-numpy python3-requests ffmpeg mpv     # Fedora
+deploy/linux/install.sh                 # --prefix DIR for another place, --uninstall to remove it
+```
+
+It needs Python 3.11 or newer. The folders it uses, and how to change them, are in [docs/USAGE.md](docs/USAGE.md#on-a-linux-desktop).
 
 ## Using it
 

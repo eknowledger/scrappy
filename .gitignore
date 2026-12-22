@@ -14,3 +14,8 @@ bin/
 
 # artwork cache of tools/fetch_demo_art.py (lives outside the repository by default; never commit it)
 scrappy-demo-art/
+
+# makepkg
+packaging/arch/pkg/
+packaging/arch/src/
+*.pkg.tar.*
